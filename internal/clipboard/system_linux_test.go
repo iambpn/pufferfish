@@ -26,7 +26,7 @@ func TestPutServesAnImageAboveTheX11RequestLimit(t *testing.T) {
 	if err := Init(); err != nil {
 		t.Skipf("system clipboard unavailable: %v", err)
 	}
-	if !x11Images {
+	if !usesX11 {
 		t.Skip("the clipboard library does not use its X11 backend here")
 	}
 	reader := newX11TestReader(t)

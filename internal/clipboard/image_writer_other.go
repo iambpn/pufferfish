@@ -8,7 +8,8 @@ import (
 	system "golang.design/x/clipboard"
 )
 
-func initImageWriter() {}
+// initBackend does nothing, because the library has one backend here.
+func initBackend() {}
 
 // writeImage places png on the system clipboard. The returned channel
 // closes when another writer replaces the image.

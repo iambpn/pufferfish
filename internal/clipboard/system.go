@@ -23,7 +23,7 @@ func Init() error {
 	if err := system.Init(); err != nil {
 		return errors.Join(ErrUnavailable, err)
 	}
-	initImageWriter()
+	initBackend()
 	ready = true
 	return nil
 }

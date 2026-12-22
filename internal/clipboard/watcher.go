@@ -21,6 +21,9 @@ import (
 	system "golang.design/x/clipboard"
 )
 
+// x11ClipboardSelection is the X11 name of the clipboard.
+const x11ClipboardSelection = "CLIPBOARD"
+
 // Watcher observes the system clipboard and records what is copied.
 type Watcher struct {
 	store *Store
@@ -109,10 +112,19 @@ func (w *Watcher) SetEnabled(v bool) {
 }
 
 // run feeds clipboard changes into the store until ctx ends. With catchUp
-// it first records the content that is on the clipboard now. The library
-// reports only the changes after the watch starts, so without this step the
-// copy that replaced Pufferfish's own content would be lost.
+// it also records the content that is on the clipboard at the start.
 func (w *Watcher) run(ctx context.Context, catchUp bool) {
+	if w.followX11Changes(ctx, x11ClipboardSelection, catchUp) {
+		return
+	}
+	w.followLibraryChanges(ctx, catchUp)
+}
+
+// followLibraryChanges feeds the changes that the clipboard library reports
+// into the store until ctx ends. The library reports only the changes after
+// the watch starts, so catchUp first records the content that is on the
+// clipboard at the start.
+func (w *Watcher) followLibraryChanges(ctx context.Context, catchUp bool) {
 	events := system.Watch(ctx, system.FmtText, system.FmtImage)
 
 	if catchUp {
@@ -195,6 +207,8 @@ func (w *Watcher) resumeLocked() {
 	}
 }
 
+// handle records data in the store. It ignores empty data, and images while
+// capturing images is switched off.
 func (w *Watcher) handle(data system.Data) {
 	if len(data.Bytes) == 0 {
 		return
