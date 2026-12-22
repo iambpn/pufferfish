@@ -70,6 +70,10 @@ func main() {
 		watcher.SetEnabled(clipboardReady && prefs.UseClipboard)
 	}
 	prefs.AddListener(apply)
+	if clipboardReady && prefs.UseClipboard {
+		watcher.SetCaptureImages(prefs.AddImages)
+		watcher.StartWithContent()
+	}
 	apply()
 
 	if clipboardReady && prefs.KeepContent {
@@ -116,10 +120,11 @@ func storageDir(a fyne.App) string {
 
 // restoreLastItem puts the newest history entry back on the system
 // clipboard, so "keep clipboard content" carries the last copy across a
-// restart.
+// restart. It leaves a clipboard that has content unchanged, because that
+// content is a newer copy.
 func restoreLastItem(store *clipboard.Store, watcher *clipboard.Watcher) {
 	item, ok := store.Newest()
-	if !ok {
+	if !ok || clipboard.HasContent() {
 		return
 	}
 	if err := watcher.Put(item); err != nil {

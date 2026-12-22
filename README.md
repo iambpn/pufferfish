@@ -89,7 +89,7 @@ and it reopens where you left it. `Esc` or the ✕ closes it.
 | --- | --- |
 | Use clipboard (Ctrl+C) | Start or stop tracking the system clipboard. |
 | Add images to clipboard history | Also capture copied images, stored as PNG files alongside the history. |
-| Keep clipboard content | Put the newest history item back on the clipboard when Pufferfish starts, so a restart doesn't lose your last copy. |
+| Keep clipboard content | Put the newest history item back on the clipboard when Pufferfish starts and the clipboard is empty, so a restart doesn't lose your last copy. |
 | Automatically paste selected item | Send the paste shortcut to the focused window after picking an item from the history. |
 | Number of recent items | How many items the history keeps, oldest dropped first. |
 
