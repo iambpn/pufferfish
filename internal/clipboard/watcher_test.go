@@ -277,3 +277,24 @@ func TestOwnWritePausesTheWatchAndReplacementContinuesIt(t *testing.T) {
 		return running
 	})
 }
+
+func TestStartWithContentRecordsWhatIsOnTheClipboard(t *testing.T) {
+	if err := Init(); err != nil {
+		t.Skipf("system clipboard unavailable: %v", err)
+	}
+	test.NewTempApp(t)
+	if _, err := system.Write(t.Context(), system.FmtText, []byte("copied before the start")); err != nil {
+		t.Fatal(err)
+	}
+	store := NewStore(t.TempDir())
+	t.Cleanup(store.Flush)
+	w := NewWatcher(store)
+
+	w.StartWithContent()
+	t.Cleanup(w.Stop)
+
+	waitUntil(t, func() bool {
+		newest, ok := store.Newest()
+		return ok && newest.Text == "copied before the start"
+	})
+}

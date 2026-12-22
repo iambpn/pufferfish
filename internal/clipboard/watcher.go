@@ -71,6 +71,16 @@ func (w *Watcher) Start() {
 	w.startLocked(false)
 }
 
+// StartWithContent begins watching the clipboard, and also records the content
+// that is on the clipboard now. It does nothing while the watch runs.
+func (w *Watcher) StartWithContent() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	w.enabled = true
+	w.startLocked(true)
+}
+
 // Stop ends watching. Calling it while already stopped does nothing.
 func (w *Watcher) Stop() {
 	w.mu.Lock()
@@ -81,7 +91,8 @@ func (w *Watcher) Stop() {
 }
 
 // startLocked starts the watch unless it runs already or Pufferfish's own
-// content is on the clipboard. The caller must hold mu.
+// content is on the clipboard. With catchUp the watch first records the
+// content that is on the clipboard. The caller must hold mu.
 func (w *Watcher) startLocked(catchUp bool) {
 	paused := w.writing || w.held != 0
 	if w.cancel != nil || paused {

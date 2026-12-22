@@ -28,6 +28,22 @@ func Init() error {
 	return nil
 }
 
+// HasContent reports whether the system clipboard holds text, an image, or
+// files. It also returns true when the clipboard cannot be read, so a caller
+// does not replace content that it cannot see.
+//
+// HasContent can wait for the system clipboard, so do not call it on the UI
+// goroutine.
+func HasContent() bool {
+	for _, format := range []system.Format{system.FmtText, system.FmtImage, system.FmtFiles} {
+		_, err := system.Read(context.Background(), format)
+		if !errors.Is(err, system.ErrNoData) {
+			return true
+		}
+	}
+	return false
+}
+
 // Put places item back on the system clipboard. The watch is paused while
 // the item is there, so the watcher does not recapture it.
 //
