@@ -2,8 +2,8 @@
 Icon = "Icon.png"
 Name = "pufferfish"
 ID = "com.iambpn.pufferfish"
-Version = "0.0.6"
-Build = 25
+Version = "0.0.7"
+Build = 26
 
 [LinuxAndBSD]
 GenericName = "Clipboard Manager"
