@@ -1,5 +1,7 @@
 /*
-A small X11 client for the selection owner in x11_image_linux.go.
+A small X11 client for the selection owner in x11_image_linux.go, the
+selection reader in x11_read_linux.go, and the selection watch in
+x11_watch_linux.go.
 
 It uses the request encoders and packet decoders of golang.design/x/x11, the
 wire package that golang.design/x/clipboard is built on, and adds what that

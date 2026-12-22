@@ -21,13 +21,9 @@ import (
 	x11wire "golang.design/x/x11"
 )
 
-const (
-	x11ClipboardSelection = "CLIPBOARD"
-
-	// x11TransferTimeout is how long the transfers that are in progress can
-	// continue after another owner took the selection.
-	x11TransferTimeout = 5 * time.Second
-)
+// x11TransferTimeout is how long the transfers that are in progress can
+// continue after another owner took the selection.
+const x11TransferTimeout = 5 * time.Second
 
 // errX11Unavailable reports that there is no connection to an X server.
 var errX11Unavailable = errors.New("clipboard: X server unavailable")
