@@ -245,6 +245,49 @@ func TestReadX11ContentIsEmptyWithoutAnOwner(t *testing.T) {
 	}
 }
 
+func TestReadX11ContentReadsImagesOfEachSize(t *testing.T) {
+	useX11Backend(t)
+	partSize := newX11TestReader(t).conn.maxPropertyData()
+
+	cases := []struct {
+		name string
+		size int
+	}{
+		{"small image in one request", 1000},
+		{"largest image for one request", partSize},
+		{"one byte above the limit", partSize + 1},
+		{"exactly two full parts", 2 * partSize},
+		{"large image", 5*partSize + 12345},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			image := randomBytes(t, tc.size)
+			if _, err := serveX11Image(x11TestSelection, image); err != nil {
+				t.Fatalf("serveX11Image failed: %v", err)
+			}
+
+			content, err := readX11Content(x11TestSelection, true)
+			if err != nil {
+				t.Fatalf("readX11Content failed: %v", err)
+			}
+			if !bytes.Equal(content.image, image) {
+				t.Fatalf("got %d bytes that differ from the %d bytes served", len(content.image), len(image))
+			}
+		})
+	}
+}
+
+func TestX11WatchRecordsALargeImage(t *testing.T) {
+	useX11Backend(t)
+	store := watchTestSelection(t, false)
+
+	if _, err := serveX11Image(x11TestSelection, noisePNG(t, 700, 700)); err != nil {
+		t.Fatalf("serveX11Image failed: %v", err)
+	}
+
+	waitUntil(t, func() bool { return slices.Equal(previews(store), []string{"Image 700 × 700"}) })
+}
+
 func TestIsReofferOfNeedsTheSameContentInFewerFormats(t *testing.T) {
 	earlier := x11Content{targets: []uint32{1, 2, 3}, text: []byte("A")}
 	cases := []struct {
